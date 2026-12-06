@@ -1,0 +1,18 @@
+[
+  {"function":"syllable","input":42,"options":{},"error":"not_a_string"},
+  {"function":"syllable","input":null,"options":{},"error":"not_a_string"},
+  {"function":"syllable","input":"ma","options":{"unmarked":"bogus"},"error":"invalid_option"},
+  {"function":"syllable","input":42,"options":{"from":"bogus"},"error":"unknown_system"},
+  {"function":"syllables","input":null,"options":{},"error":"not_a_string"},
+  {"function":"syllables","input":"","options":{"from":"bogus"},"error":"unknown_system"},
+  {"function":"syllables","input":"","options":{"unmarked":"bogus"},"error":"invalid_option"},
+  {"function":"valid?","input":42,"options":{},"expected":false},
+  {"function":"valid?","input":null,"options":{},"expected":false},
+  {"function":"valid?","input":"ㄇㄚ","options":{},"expected":true},
+  {"function":"valid?","input":"jhih","options":{"from":"bogus"},"error":"unknown_system"},
+  {"function":"sandhi","input":[[["你",null]]],"options":{},"error":"not_a_string"},
+  {"function":"sandhi","input":[[["你",42]]],"options":{},"error":"not_a_string"},
+  {"function":"sandhi","input":"你好","options":{},"error":"sandhi_shape"},
+  {"function":"sandhi","input":[["你好"]],"options":{},"error":"sandhi_shape"},
+  {"function":"sandhi","input":["你好"],"options":{},"error":"sandhi_shape"}
+]

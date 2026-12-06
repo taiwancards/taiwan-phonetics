@@ -1,0 +1,66 @@
+{
+  "name": "taiwan-phonetics",
+  "version": "0.1.0",
+  "description": "Mandarin as written and spoken in Taiwan: zhuyin, Hanyu Pinyin, Tongyong Pinyin, Wade–Giles, MPS II and tone sandhi. Converts readings in both directions, reads the forms people actually type, validates the 418 syllables of the CNS 11643 voice index and applies the tone changes of 一, 不 and third tones. Taiwan conventions only. No dependencies.",
+  "keywords": [
+    "taiwan",
+    "taiwanese-mandarin",
+    "mandarin",
+    "zhuyin",
+    "bopomofo",
+    "pinyin",
+    "hanyu-pinyin",
+    "tongyong-pinyin",
+    "wade-giles",
+    "mps2",
+    "romanization",
+    "tone-sandhi",
+    "tones",
+    "zh-tw",
+    "zh-hant",
+    "臺灣",
+    "注音",
+    "注音符號",
+    "漢語拼音",
+    "通用拼音",
+    "威妥瑪拼音",
+    "注音二式",
+    "變調"
+  ],
+  "homepage": "https://github.com/taiwancards/taiwan-phonetics/tree/main/js#readme",
+  "bugs": "https://github.com/taiwancards/taiwan-phonetics/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/taiwancards/taiwan-phonetics.git",
+    "directory": "js"
+  },
+  "license": "MIT",
+  "author": "Den Patin 丁丹旭 <hi@dpat.in>",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "tables.js"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "tables": "node scripts/generate-tables.js",
+    "test": "node --test",
+    "types": "tsc -p typecheck"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}

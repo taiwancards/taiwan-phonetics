@@ -1,0 +1,3 @@
+lib/taiwan_phonetics/inventory.rb
+lib/taiwan_phonetics/spellings.rb
+spec/support/shared_data.rb

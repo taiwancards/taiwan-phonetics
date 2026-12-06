@@ -1,0 +1,58 @@
+module TaiwanPhonetics
+  VERSION: String
+
+  type system = :zhuyin | :pinyin | :tongyong | :wade_giles | :mps2 | ::String
+  type tones = :marks | :numbers | :none | nil
+  type unmarked = :toneless | :notation | nil
+  type word = [::String, ::String]
+  type phrase = ::Array[word]
+
+  class Error < ::StandardError
+    KINDS: ::Array[::Symbol]
+
+    attr_reader kind: ::Symbol
+
+    def initialize: (::String, kind: ::Symbol) -> void
+  end
+
+  def self.convert: (::String, to: system, ?from: system?, ?tones: tones, ?unmarked: unmarked) -> ::String
+  def self.to_pinyin: (::String, ?numbered: bool) -> ::String
+  def self.to_zhuyin: (::String) -> ::String
+  def self.syllables: (::String, ?from: system?, ?unmarked: unmarked) -> ::Array[Syllable]
+  def self.syllable: (::String, ?from: system?, ?unmarked: unmarked) -> Syllable
+  def self.valid?: (untyped, ?from: system?) -> bool
+  def self.sandhi: (::Array[phrase]) -> ::Array[Sandhi::Token]
+
+  class Syllable
+    attr_reader initial: ::String?
+    attr_reader medial: ::String?
+    attr_reader final: ::String?
+    attr_reader tone: ::Integer?
+    attr_reader erhua: bool
+
+    def self.new: (?initial: ::String?, ?medial: ::String?, ?final: ::String?, ?tone: ::Integer?, ?erhua: bool) -> Syllable
+
+    def spell: (?system, ?tones: tones) -> ::String
+    def to_zhuyin: () -> ::String
+    def to_pinyin: (?numbered: bool) -> ::String
+    def erhua?: () -> bool
+    def to_s: () -> ::String
+    def with: (**untyped) -> Syllable
+    def to_h: () -> ::Hash[::Symbol, untyped]
+  end
+
+  module Sandhi
+    class Token
+      attr_reader text: ::String
+      attr_reader underlying: Syllable
+      attr_reader surface: Syllable
+
+      def self.new: (text: ::String, underlying: Syllable, surface: Syllable) -> Token
+      def changed?: () -> bool
+      def with: (**untyped) -> Token
+      def to_h: () -> ::Hash[::Symbol, untyped]
+    end
+
+    def self.call: (::Array[phrase]) -> ::Array[Token]
+  end
+end

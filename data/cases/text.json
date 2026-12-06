@@ -1,0 +1,12 @@
+[
+  {"input":"Nǐ hǎo, Táiwān!","from":null,"to":"zhuyin","options":{},"expected":"ㄋㄧˇ ㄏㄠˇ, ㄊㄞˊ ㄨㄢ!"},
+  {"input":"ㄧㄝˋㄕˋ，ㄓㄣㄓㄨㄋㄞˇㄔㄚˊ！","from":null,"to":"pinyin","options":{},"expected":"yè shì，zhēn zhū nǎi chá！"},
+  {"input":"jie2  yun4\nzhan4","from":null,"to":"zhuyin","options":{},"expected":"ㄐㄧㄝˊ  ㄩㄣˋ\nㄓㄢˋ"},
+  {"input":"Táiběi 101","from":null,"to":"zhuyin","options":{},"expected":"ㄊㄞˊ ㄅㄟˇ 101"},
+  {"input":"ㄅㄧㄢˋ ㄌㄧˋ shāngdiàn","from":null,"to":"pinyin","options":{},"expected":"biàn lì shāng diàn"},
+  {"input":"ㄧㄝˋshì","from":null,"to":"zhuyin","options":{},"expected":"ㄧㄝˋ ㄕˋ"},
+  {"input":"","from":null,"to":"pinyin","options":{},"expected":""},
+  {"input":"  ","from":null,"to":"pinyin","options":{},"expected":"  "},
+  {"input":"(ㄐㄧㄝˊ ㄩㄣˋ)","from":null,"to":"pinyin","options":{},"expected":"(jié yùn)"},
+  {"input":"「ㄧㄝˋ ㄕˋ」","from":null,"to":"pinyin","options":{},"expected":"「yè shì」"}
+]
