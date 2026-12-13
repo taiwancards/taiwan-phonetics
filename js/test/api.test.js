@@ -344,6 +344,9 @@ describe("errors", () => {
     fails("not_a_string", () => convert(null, { to: "pinyin" }));
     fails("not_a_string", () => syllables(undefined));
     fails("invalid_encoding", () => toPinyin("ㄇㄚ\uD800"));
+    fails("invalid_encoding", () => syllable("ㄇㄚ\uD800"));
+    fails("invalid_encoding", () => syllable("ㄇ ㄚ\uDC00"));
+    assert.equal(isValid("ㄇㄚ\uD800"), false);
     fails("not_a_string", () => syllable(42));
     fails("unknown_system", () => syllable(42, { from: "bogus" }));
     fails("malformed", () => syllable("ㄋㄧˇ ㄏㄠˇ"));
@@ -380,5 +383,52 @@ describe("errors", () => {
     fails("toneless_sandhi", () => sandhi([[["夜市", "ye shi"]]]));
     fails("han_character", () => sandhi([[["我", "我"]]]));
     assert.deepEqual(sandhi([]), []);
+  });
+});
+
+describe("dividing pinyin", () => {
+  test("letters before one tone digit must make one syllable", () => {
+    for (const text of ["tia1", "bia1", "buo1", "shier4", "fong1"])
+      fails("malformed", () => toZhuyin(text));
+    assert.equal(isValid("tia1"), false);
+    fails("missing_tone_digit", () => toZhuyin("nihao3"));
+    assert.equal(toZhuyin("shi2er4"), "ㄕˊ ㄦˋ");
+    assert.equal(toZhuyin("tia"), "ㄊㄧ ㄚ");
+    assert.equal(
+      convert("tia1", { to: "zhuyin", unmarked: "notation" }),
+      "˙ㄊㄧ ㄚ",
+    );
+  });
+
+  test("a syllable starts with a, o or e only after an apostrophe", () => {
+    assert.equal(toZhuyin("yaner"), "ㄧㄚ ㄋㄜㄦ");
+    assert.equal(toZhuyin("yan'er"), "ㄧㄢ ㄦ");
+  });
+});
+
+describe("long input", () => {
+  test("divides 20,000 unspaced zhuyin syllables", () => {
+    assert.equal(
+      toPinyin("ㄓㄣㄓㄨㄋㄞˇㄔㄚˊ".repeat(5000)),
+      Array(5000).fill("zhēn zhū nǎi chá").join(" "),
+    );
+    assert.equal(syllables("ㄊㄞˊㄅㄟˇ".repeat(10000)).length, 20000);
+  });
+
+  test("divides 20,000 pinyin syllables written without separators", () => {
+    assert.equal(
+      toZhuyin("zhēnzhūnǎichá".repeat(5000)),
+      Array(5000).fill("ㄓㄣ ㄓㄨ ㄋㄞˇ ㄔㄚˊ").join(" "),
+    );
+    assert.equal(syllables("taibei".repeat(10000)).length, 20000);
+  });
+
+  test("refuses long input it cannot divide with its own error", () => {
+    const zhuyin = `${"ㄇㄚ".repeat(20000)}ㄐㄚ`;
+    const pinyin = `${"zhēnzhūnǎichá".repeat(5000)}x`;
+    assert.equal(isValid(zhuyin), false);
+    assert.equal(isValid(pinyin), false);
+    fails("malformed", () => toPinyin(zhuyin));
+    fails("malformed", () => toZhuyin(pinyin));
   });
 });

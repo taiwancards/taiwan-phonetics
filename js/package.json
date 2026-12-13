@@ -1,6 +1,6 @@
 {
   "name": "taiwan-phonetics",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Mandarin as written and spoken in Taiwan: zhuyin, Hanyu Pinyin, Tongyong Pinyin, Wade–Giles, MPS II and tone sandhi. Converts readings in both directions, reads the forms people actually type, validates the 418 syllables of the CNS 11643 voice index and applies the tone changes of 一, 不 and third tones. Taiwan conventions only. No dependencies.",
   "keywords": [
     "taiwan",
@@ -53,7 +53,7 @@
     "tables.js"
   ],
   "engines": {
-    "node": ">=24"
+    "node": ">=26"
   },
   "scripts": {
     "tables": "node scripts/generate-tables.js",

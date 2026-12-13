@@ -62,6 +62,12 @@ RSpec.describe "Pinyin input" do
       expect(zhuyin("huārén")).to(eq("ㄏㄨㄚ ㄖㄣˊ"))
       expect(zhuyin("liouxue")).to(eq("ㄌㄧㄡ ㄒㄩㄝ"))
       expect(zhuyin("gueilin")).to(eq("ㄍㄨㄟ ㄌㄧㄣ"))
+      expect(zhuyin("muchenyue")).to(eq("ㄇㄨ ㄔㄣ ㄩㄝ"))
+    end
+
+    it "prefers fewer syllables when a bare vowel syllable cannot be avoided" do
+      expect(zhuyin("yuana")).to(eq("ㄩㄢ ㄚ"))
+      expect(zhuyin("tia")).to(eq("ㄊㄧ ㄚ"))
     end
 
     it "reads a word the same way alone and inside a longer word" do
@@ -121,6 +127,39 @@ RSpec.describe "Pinyin input" do
 
     it "refuses a syllable without a digit once any syllable has one" do
       expect { zhuyin("ni3 hao") }.to(raise_error(TaiwanPhonetics::Error, /tone digit/))
+      expect { zhuyin("nihao3") }.to(
+        raise_error(TaiwanPhonetics::Error) { |error| expect(error.kind).to(eq(:missing_tone_digit)) }
+      )
+    end
+
+    it "refuses letters before one digit that form no syllable, as it refuses any unknown syllable" do
+      %w[tia1 bia1 buo1 shier4 fong1].each do |text|
+        expect { zhuyin(text) }.to(
+          raise_error(TaiwanPhonetics::Error) { |error| expect(error.kind).to(eq(:malformed)) }
+        )
+        expect { TaiwanPhonetics.convert(text, to: :wade_giles) }.to(
+          raise_error(TaiwanPhonetics::Error) { |error| expect(error.kind).to(eq(:malformed)) }
+        )
+      end
+
+      expect(TaiwanPhonetics.valid?("tia1")).to(be(false))
+      expect(zhuyin("shi2er4")).to(eq("ㄕˊ ㄦˋ"))
+    end
+
+    it "divides at a, o or e that starts the word, where no apostrophe is missing" do
+      expect { zhuyin("anhao3") }.to(
+        raise_error(TaiwanPhonetics::Error) { |error| expect(error.kind).to(eq(:missing_tone_digit)) }
+      )
+    end
+
+    it "divides digitless letters by the notation when asked" do
+      expect(zhuyin("tia1", unmarked: :notation)).to(eq("˙ㄊㄧ ㄚ"))
+    end
+
+    it "refuses a digit before the syllable" do
+      expect { zhuyin("3ma") }.to(
+        raise_error(TaiwanPhonetics::Error) { |error| expect(error.kind).to(eq(:malformed)) }
+      )
     end
 
     it "refuses a digit outside 0 to 5" do
@@ -138,6 +177,7 @@ RSpec.describe "Pinyin input" do
       expect(zhuyin("lǜchá")).to(eq("ㄌㄩˋ ㄔㄚˊ"))
       expect(zhuyin("lv4 cha2")).to(eq("ㄌㄩˋ ㄔㄚˊ"))
       expect(zhuyin("lu:4 cha2")).to(eq("ㄌㄩˋ ㄔㄚˊ"))
+      expect(zhuyin("lv4lv4")).to(eq("ㄌㄩˋ ㄌㄩˋ"))
     end
 
     it "accepts the passport spellings lyu, nyu, lyue and nyue" do
@@ -165,6 +205,7 @@ RSpec.describe "Pinyin input" do
 
     it "reads the script letters ɑ and ɡ" do
       expect(zhuyin("hɑo3 ɡuo2")).to(eq("ㄏㄠˇ ㄍㄨㄛˊ"))
+      expect(zhuyin("ɡɑɡɑ")).to(eq("ㄍㄚ ㄍㄚ"))
     end
 
     it "reads the shorthands ẑ ĉ ŝ and ŋ" do
@@ -178,6 +219,13 @@ RSpec.describe "Pinyin input" do
 
     it "reads the uncontracted finals iou, uei and uen" do
       expect(zhuyin("liou2 guei4 duen1")).to(eq("ㄌㄧㄡˊ ㄍㄨㄟˋ ㄉㄨㄣ"))
+      expect(TaiwanPhonetics.convert("sèiou", to: :pinyin)).to(eq("sèi ou"))
+    end
+
+    it "refuses the Tongyong neutral ring in Hanyu Pinyin" do
+      expect { zhuyin("yi˚") }.to(
+        raise_error(TaiwanPhonetics::Error) { |error| expect(error.kind).to(eq(:malformed)) }
+      )
     end
   end
 
@@ -191,6 +239,10 @@ RSpec.describe "Pinyin input" do
       ["Dà'ān", "Dà’ān", "Dàʼān", "Dà`ān", "Dà‘ān"].each do |text|
         expect(zhuyin(text)).to(eq("ㄉㄚˋ ㄢ"))
       end
+
+      expect { TaiwanPhonetics.convert("p'i1", to: :tongyong) }.to(
+        raise_error(TaiwanPhonetics::Error) { |error| expect(error.kind).to(eq(:malformed)) }
+      )
     end
 
     it "keeps hyphens and middle dots as written" do
@@ -202,6 +254,11 @@ RSpec.describe "Pinyin input" do
       expect(zhuyin("Dàān")).to(eq("ㄉㄚˋ ㄢ"))
       expect(zhuyin("Xīnān")).to(eq("ㄒㄧ ㄋㄢ"))
     end
+
+    it "starts a syllable with a, o or e only after an apostrophe, as the orthography rules" do
+      expect(zhuyin("yaner")).to(eq("ㄧㄚ ㄋㄜㄦ"))
+      expect(zhuyin("yan'er")).to(eq("ㄧㄢ ㄦ"))
+    end
   end
 
   describe "erhua" do
@@ -210,6 +267,22 @@ RSpec.describe "Pinyin input" do
       expect(zhuyin("dianr3")).to(eq("ㄉㄧㄢˇㄦ"))
       expect(zhuyin("dian3r")).to(eq("ㄉㄧㄢˇㄦ"))
       expect(zhuyin("dianr")).to(eq("ㄉㄧㄢㄦ"))
+    end
+
+    it "joins r after a tone digit to the syllable just before it" do
+      expect(zhuyin("yi4dian3r")).to(eq("ㄧˋ ㄉㄧㄢˇㄦ"))
+    end
+
+    it "refuses an r that is not erhua" do
+      ["dian3r4", "dianr'r"].each do |text|
+        expect { zhuyin(text) }.to(
+          raise_error(TaiwanPhonetics::Error) { |error| expect(error.kind).to(eq(:malformed)) }
+        )
+      end
+
+      expect { TaiwanPhonetics.convert("r", to: :mps2) }.to(
+        raise_error(TaiwanPhonetics::Error) { |error| expect(error.kind).to(eq(:malformed)) }
+      )
     end
   end
 
@@ -222,6 +295,33 @@ RSpec.describe "Pinyin input" do
 
     it "reads a Taiwan-accented spelling as the syllable it spells" do
       expect(zhuyin("zi4")).to(eq("ㄗˋ"))
+    end
+  end
+
+  describe "long input" do
+    def in_thread
+      thread = Thread.new do
+        Thread.current.report_on_exception = false
+        yield
+      end
+
+      thread.value
+    end
+
+    it "divides 20,000 syllables written without separators inside a thread" do
+      expect(in_thread { zhuyin("zhēnzhūnǎichá" * 5000) }).to(
+        eq((["ㄓㄣ ㄓㄨ ㄋㄞˇ ㄔㄚˊ"] * 5000).join(" "))
+      )
+      expect(in_thread { TaiwanPhonetics.syllables("taibei" * 10_000).length }).to(eq(20_000))
+    end
+
+    it "refuses long input it cannot divide with its own error" do
+      text = "#{"zhēnzhūnǎichá" * 5000}x"
+
+      expect(in_thread { TaiwanPhonetics.valid?(text) }).to(be(false))
+      expect { in_thread { zhuyin(text) } }.to(
+        raise_error(TaiwanPhonetics::Error) { |error| expect(error.kind).to(eq(:malformed)) }
+      )
     end
   end
 end

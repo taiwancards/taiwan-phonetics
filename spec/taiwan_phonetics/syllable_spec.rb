@@ -120,6 +120,7 @@ RSpec.describe TaiwanPhonetics::Syllable do
       expect(syllable.spell(:tongyong)).to(eq("jhìh"))
       expect(syllable.spell(:mps2)).to(eq("jr̀"))
       expect(syllable.spell("注音二式", tones: :numbers)).to(eq("jr4"))
+      expect(zhuyin("ㄇㄚˇ").spell("注音")).to(eq("ㄇㄚˇ"))
       expect(zhuyin("ㄓㄨㄤˋ").spell(:wade_giles)).to(eq("chuang4"))
     end
 

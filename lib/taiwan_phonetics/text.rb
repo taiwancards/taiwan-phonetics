@@ -41,7 +41,7 @@ module TaiwanPhonetics
 
       if (latin = match[:latin])
         return Word.new(latin, :latin) unless latin.match?(NUMBER)
-        if previous.is_a?(Word) && previous.script == :zhuyin
+        if previous.is_a?(Word)
           raise(
             Error.new(
               "tone digits after zhuyin are not a zhuyin notation: #{latin}",

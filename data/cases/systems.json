@@ -22,6 +22,7 @@
   {"input":"T'ai2-pei3","from":"wade_giles","to":"pinyin","options":{},"expected":"tái-běi"},
   {"input":"Taipei","from":"wade_giles","to":"zhuyin","options":{},"expected":"ㄉㄞ ㄅㄟ"},
   {"input":"Taoyuan","from":"wade_giles","to":"zhuyin","options":{},"expected":"ㄉㄠ ㄩㄢ"},
+  {"input":"hsiaoerh2","from":"wade_giles","to":"zhuyin","options":{},"expected":"ㄒㄧㄠ ㄦˊ"},
   {"input":"yeh4 shih4","from":"wade_giles","to":"tongyong","options":{},"expected":"yè shìh"},
   {"input":"T'ai2-chung shih4","from":"wade_giles","to":"zhuyin","options":{},"expected":"ㄊㄞˊ-ㄓㄨㄥ ㄕˋ"},
   {"input":"ts'ai4 ying1 wen2","from":"wade_giles","to":"pinyin","options":{},"expected":"cài yīng wén"},

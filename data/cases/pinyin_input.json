@@ -58,5 +58,8 @@
   {"input":"xuěr","from":null,"to":"zhuyin","options":{},"expected":"ㄒㄩㄝˇㄦ"},
   {"input":"báixuěr","from":null,"to":"zhuyin","options":{},"expected":"ㄅㄞˊ ㄒㄩㄝˇㄦ"},
   {"input":"nǚ'ér","from":null,"to":"zhuyin","options":{},"expected":"ㄋㄩˇ ㄦˊ"},
-  {"input":"shier","from":null,"to":"zhuyin","options":{},"expected":"ㄕ ㄦ"}
+  {"input":"shier","from":null,"to":"zhuyin","options":{},"expected":"ㄕ ㄦ"},
+  {"input":"yaner","from":null,"to":"zhuyin","options":{},"expected":"ㄧㄚ ㄋㄜㄦ"},
+  {"input":"yan'er","from":null,"to":"zhuyin","options":{},"expected":"ㄧㄢ ㄦ"},
+  {"input":"tia","from":null,"to":"zhuyin","options":{},"expected":"ㄊㄧ ㄚ"}
 ]

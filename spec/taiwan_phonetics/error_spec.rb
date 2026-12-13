@@ -39,6 +39,9 @@ RSpec.describe TaiwanPhonetics::Error do
     expect(kind_of_error { TaiwanPhonetics.convert(nil, to: :bogus) }).to(eq(:unknown_system))
     expect(kind_of_error { TaiwanPhonetics.syllables("", from: :bogus) }).to(eq(:unknown_system))
     expect(kind_of_error { TaiwanPhonetics.valid?("jhih", from: :bogus) }).to(eq(:unknown_system))
+    expect(kind_of_error { TaiwanPhonetics.syllable(nil, from: :bogus) }).to(eq(:unknown_system))
+    expect(kind_of_error { TaiwanPhonetics.syllable(nil, unmarked: :bogus) }).to(eq(:invalid_option))
+    expect(kind_of_error { TaiwanPhonetics.convert("k'ung1", to: :zhuyin, tones: :numbers) }).to(eq(:invalid_option))
   end
 
   it "calls every non-string argument not_a_string" do

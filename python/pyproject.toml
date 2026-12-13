@@ -1,0 +1,90 @@
+[project]
+name = "taiwan-phonetics"
+version = "1.0.0"
+description = "Mandarin as written and spoken in Taiwan: zhuyin, Hanyu Pinyin, Tongyong Pinyin, Wade–Giles, MPS II and tone sandhi"
+readme = "README.md"
+requires-python = ">=3.14"
+license = "MIT"
+license-files = ["LICENSE", "NOTICES.md"]
+authors = [{ name = "Den Patin 丁丹旭", email = "hi@dpat.in" }]
+keywords = [
+  "taiwan",
+  "taiwanese-mandarin",
+  "mandarin",
+  "zhuyin",
+  "bopomofo",
+  "pinyin",
+  "hanyu-pinyin",
+  "tongyong-pinyin",
+  "wade-giles",
+  "mps2",
+  "romanization",
+  "tone-sandhi",
+  "zh-tw",
+  "zh-hant",
+  "臺灣",
+  "注音",
+  "注音符號",
+  "漢語拼音",
+  "通用拼音",
+  "威妥瑪拼音",
+  "注音二式",
+  "變調",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Education",
+  "Natural Language :: Chinese (Traditional)",
+  "Natural Language :: English",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Topic :: Software Development :: Libraries",
+  "Topic :: Text Processing :: Linguistic",
+  "Typing :: Typed",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/taiwancards/taiwan-phonetics/tree/main/python#readme"
+Source = "https://github.com/taiwancards/taiwan-phonetics"
+Issues = "https://github.com/taiwancards/taiwan-phonetics/issues"
+Changelog = "https://github.com/taiwancards/taiwan-phonetics/blob/main/CHANGELOG.md"
+
+[dependency-groups]
+dev = ["mypy>=2.4.1", "pyright[nodejs]>=1.1.414", "pytest>=9.2.0", "ruff>=0.17.7"]
+
+[build-system]
+requires = ["uv_build>=0.13.15,<0.14"]
+build-backend = "uv_build"
+
+[tool.ruff]
+target-version = "py314"
+namespace-packages = ["scripts", "tests"]
+extend-exclude = ["src/taiwan_phonetics/_tables.py"]
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = ["COM812", "CPY001", "D"]
+allowed-confusables = [
+  "´", "｀", "‘", "’", "ʼ", "ˊ", "ˋ", "，", "–", "ɑ", "ɡ", "３", "ａ", "ｈ", "ｉ", "ｎ", "ｏ",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["PLR2004", "S101"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests", "scripts"]
+
+[tool.pyright]
+include = ["src", "tests", "scripts"]
+typeCheckingMode = "strict"
+pythonVersion = "3.14"
+
+[tool.pytest]
+minversion = "9.0"
+testpaths = ["tests"]

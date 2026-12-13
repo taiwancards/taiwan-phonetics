@@ -112,14 +112,32 @@ RSpec.describe "Taiwan romanizations" do
       expect(convert("chih1", from: :wade_giles, to: :zhuyin)).to(eq("ㄓ"))
       expect(convert("jhih", from: :tongyong, to: :zhuyin)).to(eq("ㄓ"))
       expect(convert("jr̄", from: :mps2, to: :zhuyin)).to(eq("ㄓ"))
+      expect { convert("ㄇㄚ", to: :zhuyin, from: :pinyin) }.to(
+        raise_error(TaiwanPhonetics::Error, "\"ㄇㄚ\" is not Hanyu Pinyin")
+      )
     end
 
     it "reads the Tongyong neutral ring and the unmarked first tone" do
       expect(convert("ma ma˚", from: :tongyong, to: :zhuyin)).to(eq("ㄇㄚ ˙ㄇㄚ"))
+      expect(convert("duan˚ liang", to: :mps2, from: :tongyong)).to(eq("duan liāng"))
+    end
+
+    it "refuses letters and erhua that Tongyong does not write" do
+      expect { convert("miŋ", to: :pinyin, from: :tongyong) }.to(
+        raise_error(TaiwanPhonetics::Error) { |error| expect(error.kind).to(eq(:malformed)) }
+      )
+      expect { convert("kenr3", to: :zhuyin, from: :tongyong) }.to(
+        raise_error(TaiwanPhonetics::Error) { |error| expect(error.kind).to(eq(:malformed)) }
+      )
     end
 
     it "keeps Wade–Giles hyphens as written" do
       expect(convert("T'ai2-pei3", from: :wade_giles, to: :pinyin)).to(eq("tái-běi"))
+    end
+
+    it "reads an unnumbered Wade–Giles syllable as the first tone" do
+      expect(convert("Shuo2-shan", to: :pinyin, from: :wade_giles)).to(eq("shuó-shān"))
+      expect(convert("hsiaoerh2", from: :wade_giles, to: :zhuyin)).to(eq("ㄒㄧㄠ ㄦˊ"))
     end
 
     it "reads everyday spellings that drop apostrophes and tones as other syllables" do
@@ -162,6 +180,8 @@ RSpec.describe "Taiwan romanizations" do
       }.each do |name, expected|
         expect(convert("ㄊㄞˊ", to: name)).to(eq(expected))
       end
+
+      expect(convert("ma1", to: Class.new(String).new("pinyin"))).to(eq("mā"))
     end
 
     it "refuses an unknown system" do

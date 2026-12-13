@@ -50,6 +50,10 @@ RSpec.describe "Text conversion" do
     end
   end
 
+  it "accepts a String subclass" do
+    expect(TaiwanPhonetics.convert(Class.new(String).new("ma1"), to: :pinyin)).to(eq("mā"))
+  end
+
   it "reads text in any Unicode encoding" do
     expect(TaiwanPhonetics.to_zhuyin("Táiběi".encode(Encoding::UTF_16LE))).to(eq("ㄊㄞˊ ㄅㄟˇ"))
   end

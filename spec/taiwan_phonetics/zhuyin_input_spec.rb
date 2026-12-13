@@ -46,6 +46,17 @@ RSpec.describe "Zhuyin input" do
       end
     end
 
+    it "reads an unmarked syllable by the notation when asked" do
+      expect(TaiwanPhonetics.convert("ㄆㄢ", to: :pinyin, unmarked: :notation)).to(eq("pān"))
+    end
+
+    it "refuses a full tone followed by a neutral dot, and a tone mark on its own" do
+      expect { TaiwanPhonetics.convert("ㄔˇ˙", to: :wade_giles) }.to(
+        raise_error(TaiwanPhonetics::Error) { |error| expect(error.kind).to(eq(:malformed)) }
+      )
+      expect { pinyin("ˇ") }.to(raise_error(TaiwanPhonetics::Error) { |error| expect(error.kind).to(eq(:malformed)) })
+    end
+
     it "keeps a period after a syllable as punctuation" do
       expect(pinyin("ㄏㄠˇ.")).to(eq("hǎo."))
     end
@@ -68,10 +79,17 @@ RSpec.describe "Zhuyin input" do
 
     it "drops the empty-rime letter ㄭ after ㄓㄔㄕㄖㄗㄘㄙ" do
       expect(pinyin("ㄓㄭ ㄙㄭˋ")).to(eq("zhī sì"))
+      expect(pinyin("ㄓㄭㄙㄭ")).to(eq("zhī sī"))
     end
 
     it "refuses ㄭ after any other letter" do
       expect { pinyin("ㄅㄭ") }.to(raise_error(TaiwanPhonetics::Error, /ㄭ/))
+    end
+
+    it "refuses an initial with only a tone mark" do
+      expect { pinyin("ㄋˉ") }.to(
+        raise_error(TaiwanPhonetics::Error) { |error| expect(error.kind).to(eq(:not_in_inventory)) }
+      )
     end
 
     it "refuses Bopomofo letters made for other languages" do
@@ -129,6 +147,33 @@ RSpec.describe "Zhuyin input" do
       end
 
       expect(ambiguous).to(eq(9))
+    end
+  end
+
+  describe "long input" do
+    def in_thread
+      thread = Thread.new do
+        Thread.current.report_on_exception = false
+        yield
+      end
+
+      thread.value
+    end
+
+    it "divides 20,000 unspaced syllables inside a thread" do
+      expect(in_thread { pinyin("ㄓㄣㄓㄨㄋㄞˇㄔㄚˊ" * 5000) }).to(
+        eq((["zhēn zhū nǎi chá"] * 5000).join(" "))
+      )
+      expect(in_thread { TaiwanPhonetics.syllables("ㄊㄞˊㄅㄟˇ" * 10_000).length }).to(eq(20_000))
+    end
+
+    it "refuses long input it cannot divide with its own error" do
+      text = "#{"ㄇㄚ" * 20_000}ㄐㄚ"
+
+      expect(in_thread { TaiwanPhonetics.valid?(text) }).to(be(false))
+      expect { in_thread { pinyin(text) } }.to(
+        raise_error(TaiwanPhonetics::Error) { |error| expect(error.kind).to(eq(:malformed)) }
+      )
     end
   end
 end

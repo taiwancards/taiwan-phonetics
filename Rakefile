@@ -18,4 +18,5 @@ task :data do
   require_relative "spec/support/voice_index"
   require_relative "spec/support/shared_data"
   SharedData.write
+  sh "python3", "python/scripts/generate_tables.py"
 end

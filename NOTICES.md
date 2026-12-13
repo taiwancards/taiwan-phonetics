@@ -1,11 +1,16 @@
 # Notices
 
+Paths are those of the source repository, <https://github.com/taiwancards/taiwan-phonetics>. The
+files under `spec/` are used by the tests only and are not part of the gem, the npm package or the
+Python package.
+
 ## CNS 11643 voice index
 
 `spec/fixtures/cns11643_voice.txt` is the voice index 全字庫音檔說明文件.txt from the open data
 file Voice.zip, version 20250113, published at <https://data.cns11643.gov.tw/opendata/Voice.zip>.
-The toneless syllable inventory in `lib/taiwan_phonetics/inventory.rb`, `data/syllables.json` and
-`js/tables.js` is the set of syllables this index lists.
+The toneless syllable inventory in `lib/taiwan_phonetics/inventory.rb`, `data/syllables.json`,
+`js/tables.js` and `python/src/taiwan_phonetics/_tables.py` is the set of syllables this index
+lists.
 
 Attribution: 數位發展部，CNS11643中文標準交換碼全字庫網站，<https://www.cns11643.gov.tw>
 

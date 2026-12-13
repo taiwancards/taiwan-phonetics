@@ -27,7 +27,7 @@ module SharedData
     ["Xīnān", {}], ["yìdiǎnr", {}], ["dianr3", {}], ["dian3r", {}], ["dianr", {}], ["dìèr", {}],
     ["lèsè", {}], ["xīngqí", {}], ["hàn", {}], ["zi4", {}], ["q5", {}], ["huārén", {}],
     ["Méngtènèigēluó", {}], ["hánguó", {}], ["yái", {}], ["liouxue", {}], ["gueilin", {}],
-    ["xuěr", {}], ["báixuěr", {}], ["nǚ'ér", {}], ["shier", {}]
+    ["xuěr", {}], ["báixuěr", {}], ["nǚ'ér", {}], ["shier", {}], ["yaner", {}], ["yan'er", {}], ["tia", {}]
   ].freeze
 
   ZHUYIN_VARIANTS = [
@@ -55,13 +55,15 @@ module SharedData
     ["", :bogus, :pinyin, {}], ["，", nil, :wade_giles, {tones: :marks}], ["", nil, :zhuyin, {tones: :numbers}],
     ["  ", nil, :tongyong, {tones: :superscript}], [nil, nil, :pinyin, {}], [42, nil, :zhuyin, {}],
     [nil, nil, :bogus, {}], ["ㄐㄚ˙", nil, :pinyin, {}], ["#{"ㄒㄧㄢ" * 30}ㄐㄚ", nil, :pinyin, {}],
-    ["3ma", nil, :zhuyin, {}], ["mǎ˚", :tongyong, :zhuyin, {}]
+    ["3ma", nil, :zhuyin, {}], ["mǎ˚", :tongyong, :zhuyin, {}], ["tia1", nil, :zhuyin, {}], ["bia1", nil, :zhuyin, {}],
+    ["shier4", nil, :zhuyin, {}], ["tia1", nil, :zhuyin, {unmarked: :notation}], ["anhao3", nil, :zhuyin, {}]
   ].freeze
 
   ARGUMENTS = [
     ["syllable", 42, {}], ["syllable", nil, {}], ["syllable", "ma", {unmarked: :bogus}], ["syllable", 42, {from: :bogus}],
     ["syllables", nil, {}], ["syllables", "", {from: :bogus}], ["syllables", "", {unmarked: :bogus}],
     ["valid?", 42, {}], ["valid?", nil, {}], ["valid?", "ㄇㄚ", {}], ["valid?", "jhih", {from: :bogus}],
+    ["valid?", "tia1", {}], ["syllable", "tia1", {}],
     ["sandhi", [[["你", nil]]], {}], ["sandhi", [[["你", 42]]], {}], ["sandhi", "你好", {}], ["sandhi", [["你好"]], {}],
     ["sandhi", ["你好"], {}]
   ].freeze
@@ -81,6 +83,7 @@ module SharedData
     ["ㄓ ㄗˋ", nil, %i[mps2], {}], ["chih1", :wade_giles, %i[zhuyin], {}], ["jhih", :tongyong, %i[zhuyin], {}],
     ["jr̄", :mps2, %i[zhuyin], {}], ["ma ma˚", :tongyong, %i[zhuyin], {}], ["T'ai2-pei3", :wade_giles, %i[pinyin], {}],
     ["Taipei", :wade_giles, %i[zhuyin], {}], ["Taoyuan", :wade_giles, %i[zhuyin], {}],
+    ["hsiaoerh2", :wade_giles, %i[zhuyin], {}],
     ["yeh4 shih4", :wade_giles, %i[tongyong], {}], ["T'ai2-chung shih4", :wade_giles, %i[zhuyin], {}],
     ["ts'ai4 ying1 wen2", :wade_giles, %i[pinyin], {}], ["hsueh2 sheng1 chen1 feng1 erh4", :wade_giles, %i[zhuyin], {}],
     ["tzŭ3 ssŭ4", :wade_giles, %i[zhuyin], {}], ["ko1 k'o3 ho2 yi1", :wade_giles, %i[zhuyin], {}],
@@ -109,20 +112,25 @@ module SharedData
     [[%w[夜市 ye\ shi]]], [[%w[你好 ㄋㄧˇ]]]
   ].freeze
 
+  FILES = {
+    "data/syllables.json" => -> { syllables },
+    "data/cases/canonical.json" => -> { canonical },
+    "data/cases/pinyin_input.json" => -> { conversions(PINYIN_VARIANTS.map { |text, options| [text, nil, :zhuyin, options] }) },
+    "data/cases/zhuyin_input.json" => -> { conversions(ZHUYIN_VARIANTS.map { |text| [text, nil, :pinyin, {}] }) },
+    "data/cases/rejections.json" => -> { conversions(REJECTIONS) },
+    "data/cases/text.json" => -> { conversions(TEXTS.map { |text, from, to| [text, from, to, {}] }) },
+    "data/cases/systems.json" => -> { conversions(SYSTEM_CASES.flat_map { |text, from, targets, options| targets.map { |to| [text, from, to, options] } }) },
+    "data/cases/sandhi.json" => -> { sandhi },
+    "data/cases/arguments.json" => -> { arguments }
+  }.freeze
+
   module_function
 
-  def files
-    {
-      "data/syllables.json" => syllables,
-      "data/cases/canonical.json" => canonical,
-      "data/cases/pinyin_input.json" => conversions(PINYIN_VARIANTS.map { |text, options| [text, nil, :zhuyin, options] }),
-      "data/cases/zhuyin_input.json" => conversions(ZHUYIN_VARIANTS.map { |text| [text, nil, :pinyin, {}] }),
-      "data/cases/rejections.json" => conversions(REJECTIONS),
-      "data/cases/text.json" => conversions(TEXTS.map { |text, from, to| [text, from, to, {}] }),
-      "data/cases/systems.json" => conversions(SYSTEM_CASES.flat_map { |text, from, targets, options| targets.map { |to| [text, from, to, options] } }),
-      "data/cases/sandhi.json" => sandhi,
-      "data/cases/arguments.json" => arguments
-    }.to_h { |path, value| [path, path.end_with?("syllables.json") ? "#{JSON.pretty_generate(value)}\n" : lines(value)] }
+  def files = FILES.keys.to_h { |path| [path, file(path)] }
+
+  def file(path)
+    value = FILES.fetch(path).call
+    path.end_with?("syllables.json") ? "#{JSON.pretty_generate(value)}\n" : lines(value)
   end
 
   def lines(cases) = "[\n#{cases.map { |entry| "  #{JSON.generate(entry)}" }.join(",\n")}\n]\n"

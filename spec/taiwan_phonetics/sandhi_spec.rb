@@ -44,6 +44,11 @@ RSpec.describe TaiwanPhonetics::Sandhi do
       expect(surface([%w[好 ㄏㄠˇ]], [%w[我 ㄨㄛˇ]])).to(eq([3, 3]))
       expect(surface([%w[好 ㄏㄠˇ]], [%w[我走 ㄨㄛˇ\ ㄗㄡˇ]])).to(eq([3, 2, 3]))
       expect(flat("好我走", "ㄏㄠˇ ㄨㄛˇ ㄗㄡˇ")).to(eq([2, 2, 3]))
+      expect(surface([%w[你 ni3]], [%w[好 hao3]], [%w[你 ni3], %w[好 hao3]])).to(eq([3, 3, 2, 3]))
+    end
+
+    it "reaches back across words beyond the third syllable" do
+      expect(surface([%w[去 qu4], %w[去 qu4], %w[去 qu4], %w[我 wo3], %w[好 hao3]])).to(eq([4, 4, 4, 2, 3]))
     end
   end
 
@@ -69,6 +74,7 @@ RSpec.describe TaiwanPhonetics::Sandhi do
       expect(flat("一月一日", "ㄧ ㄩㄝˋ ㄧ ㄖˋ")).to(eq([1, 4, 1, 4]))
       expect(flat("五月一號", "ㄨˇ ㄩㄝˋ ㄧ ㄏㄠˋ")).to(eq([3, 4, 1, 4]))
       expect(flat("一個", "ㄧ ㄍㄜˋ")).to(eq([2, 4]))
+      expect(flat("月一去", "yue4 yi1 qu4")[1]).to(eq(2))
     end
 
     it "shifts 一 and 不 by the underlying tone when the next syllable is neutral" do
@@ -76,6 +82,7 @@ RSpec.describe TaiwanPhonetics::Sandhi do
       expect(flat("一下", "ㄧˊ ˙ㄒㄧㄚ")).to(eq([2, 5]))
       expect(flat("一些", "ㄧˋ ˙ㄒㄧㄝ")).to(eq([4, 5]))
       expect(flat("不了", "ㄅㄨˋ ˙ㄌㄜ")).to(eq([4, 5]))
+      expect(flat("一個九", "yi1 ge5 jiu3").first).to(eq(2))
     end
 
     it "keeps 一 as tone 1 at the end of a longer word inside a sentence" do
@@ -98,6 +105,12 @@ RSpec.describe TaiwanPhonetics::Sandhi do
       expect(flat("不好", "ㄅㄨˋ ㄏㄠˇ")).to(eq([4, 3]))
       expect(flat("不能", "ㄅㄨˋ ㄋㄥˊ")).to(eq([4, 2]))
       expect(flat("不要", "ㄅㄨˋ ㄧㄠˋ")).to(eq([2, 4]))
+      expect(flat("不好", "bu2 hao3")).to(eq([4, 3]))
+      expect(surface([%w[兒 er5], %w[不去 bu4\ qu4]])).to(eq([5, 2, 4]))
+    end
+
+    it "keeps the 一 rule ahead of the third-tone rule for a 一 written in the third tone" do
+      expect(surface([%w[一 yi3], %w[好 hao3]])).to(eq([4, 3]))
     end
 
     it "leaves a 一 or 不 written neutral in the neutral tone" do
@@ -137,6 +150,17 @@ RSpec.describe TaiwanPhonetics::Sandhi do
     it "returns nothing for no phrases" do
       expect(TaiwanPhonetics.sandhi([])).to(eq([]))
     end
+
+    it "keeps one character per syllable for an erhua reading written without 兒" do
+      expect(TaiwanPhonetics.sandhi([[["哪好", "nar3 hao3"]]]).map(&:text)).to(eq(%w[哪 好]))
+    end
+
+    it "accepts Array subclasses for phrases and words" do
+      phrases = Class.new(Array).new([[["你好", "ni3 hao3"]]])
+
+      expect(TaiwanPhonetics.sandhi(phrases).map { |token| token.surface.tone }).to(eq([2, 3]))
+      expect(surface([Class.new(Array).new(["好", "hao3"])])).to(eq([3]))
+    end
   end
 
   describe "malformed input" do
@@ -153,6 +177,18 @@ RSpec.describe TaiwanPhonetics::Sandhi do
       ["你好", [["你好"]], [[["你", "ㄋㄧˇ", "x"]]], [[["你", nil]]], [%w[你 ㄋㄧˇ]]].each do |input|
         expect { TaiwanPhonetics.sandhi(input) }.to(raise_error(TaiwanPhonetics::Error))
       end
+
+      [[nil], ["好"]].each do |input|
+        expect { TaiwanPhonetics.sandhi(input) }.to(
+          raise_error(TaiwanPhonetics::Error) { |error| expect(error.kind).to(eq(:sandhi_shape)) }
+        )
+      end
+    end
+
+    it "refuses a toneless reading" do
+      expect { TaiwanPhonetics.sandhi([[["一", "yi"]]]) }.to(
+        raise_error(TaiwanPhonetics::Error) { |error| expect(error.kind).to(eq(:toneless_sandhi)) }
+      )
     end
   end
 end

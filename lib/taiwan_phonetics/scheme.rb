@@ -202,7 +202,7 @@ module TaiwanPhonetics
     def group(letters, ending, mode, unmarked, word)
       plain = letters.map(&:first).join
       marked = letters.map { |_, tone| tone ? 1 : 0 }
-      tokens = (@tokens.key?(plain) && marked.sum < 2) ? [plain] : segment(plain, marked, word)
+      tokens = (@tokens.key?(plain) && marked.sum < 2) ? [plain] : segment(plain, marked, word, digits?(mode, unmarked))
       offset = 0
       tokens.each_with_index.map do |token, position|
         tone = letters[offset, token.length].filter_map(&:last).first
@@ -232,33 +232,47 @@ module TaiwanPhonetics
       )
     end
 
-    def segment(plain, marked, word)
-      best = Array.new(plain.length + 1)
-      best[0] = [[0, 0, 0, 0], []]
-      plain.length.times do |start|
-        base = best[start] or next
-        @longest.downto(1) do |length|
-          token = plain[start, length]
-          next unless token.length == length && segmentable?(token) && marked[start, length].sum < 2
+    def digits?(mode, unmarked) = mode == :numbers && unmarked.nil? && @numbered_unmarked.nil?
 
-          score = base.first.zip(cost(token, start)).map(&:sum)
+    def segment(plain, marked, word, digits)
+      letters = plain.chars
+      best = Array.new(letters.length + 1)
+      best[0] = [[0, 0, 0, 0], nil]
+      letters.length.times do |start|
+        base = best[start] or next
+        [@longest, letters.length - start].min.downto(1) do |length|
+          token = letters[start, length].join
+          next unless segmentable?(token) && marked[start, length].sum < 2
+
+          orphan = start.positive? && token.match?(VOWEL_START)
+          next if orphan && digits
+
+          score = base.first.zip(cost(token, orphan)).map(&:sum)
           stop = start + length
-          best[stop] = [score, base.last + [token]] if best[stop].nil? || (score <=> best[stop].first).negative?
+          best[stop] = [score, start] if best[stop].nil? || (score <=> best[stop].first).negative?
         end
       end
 
-      found = best.last&.last
-      return found if found
+      unless best.last
+        raise Error.new("cannot divide #{plain.inspect} into #{@label} syllables in #{word.inspect}", kind: :malformed)
+      end
 
-      raise Error.new("cannot divide #{plain.inspect} into #{@label} syllables in #{word.inspect}", kind: :malformed)
+      tokens = []
+      stop = letters.length
+      while stop.positive?
+        start = best[stop].last
+        tokens << letters[start...stop].join
+        stop = start
+      end
+
+      tokens.reverse
     end
 
-    def cost(token, start)
+    def cost(token, orphan)
       entry = @tokens[token]
       erhua = entry&.[](1) ? 1 : 0
       variant = entry&.[](2) ? 1 : 0
-      orphan = (start.positive? && token.match?(VOWEL_START)) ? 1 : 0
-      [orphan, erhua, variant, 1]
+      [orphan ? 1 : 0, erhua, variant, 1]
     end
 
     def segmentable?(token)

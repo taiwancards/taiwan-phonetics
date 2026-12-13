@@ -4,7 +4,7 @@
   {"input":"ma6","from":null,"to":"zhuyin","options":{},"error":"malformed"},
   {"input":"m̀a","from":null,"to":"zhuyin","options":{},"error":"malformed"},
   {"input":"luu4","from":null,"to":"zhuyin","options":{},"error":"malformed"},
-  {"input":"buo1","from":null,"to":"zhuyin","options":{},"error":"missing_tone_digit"},
+  {"input":"buo1","from":null,"to":"zhuyin","options":{},"error":"malformed"},
   {"input":"fong1","from":null,"to":"zhuyin","options":{},"error":"malformed"},
   {"input":"qqq","from":null,"to":"zhuyin","options":{},"error":"malformed"},
   {"input":"xyz","from":null,"to":"zhuyin","options":{},"error":"malformed"},
@@ -45,5 +45,10 @@
   {"input":"ㄐㄚ˙","from":null,"to":"pinyin","options":{},"error":"not_in_inventory"},
   {"input":"ㄒㄧㄢㄒㄧㄢㄒㄧㄢㄒㄧㄢㄒㄧㄢㄒㄧㄢㄒㄧㄢㄒㄧㄢㄒㄧㄢㄒㄧㄢㄒㄧㄢㄒㄧㄢㄒㄧㄢㄒㄧㄢㄒㄧㄢㄒㄧㄢㄒㄧㄢㄒㄧㄢㄒㄧㄢㄒㄧㄢㄒㄧㄢㄒㄧㄢㄒㄧㄢㄒㄧㄢㄒㄧㄢㄒㄧㄢㄒㄧㄢㄒㄧㄢㄒㄧㄢㄒㄧㄢㄐㄚ","from":null,"to":"pinyin","options":{},"error":"malformed"},
   {"input":"3ma","from":null,"to":"zhuyin","options":{},"error":"malformed"},
-  {"input":"mǎ˚","from":"tongyong","to":"zhuyin","options":{},"error":"malformed"}
+  {"input":"mǎ˚","from":"tongyong","to":"zhuyin","options":{},"error":"malformed"},
+  {"input":"tia1","from":null,"to":"zhuyin","options":{},"error":"malformed"},
+  {"input":"bia1","from":null,"to":"zhuyin","options":{},"error":"malformed"},
+  {"input":"shier4","from":null,"to":"zhuyin","options":{},"error":"malformed"},
+  {"input":"tia1","from":null,"to":"zhuyin","options":{"unmarked":"notation"},"expected":"˙ㄊㄧ ㄚ"},
+  {"input":"anhao3","from":null,"to":"zhuyin","options":{},"error":"missing_tone_digit"}
 ]

@@ -23,7 +23,7 @@ module TaiwanPhonetics
 
     def syllables(word, unmarked: nil)
       text = normalize(word)
-      found = divide(text, 0, {}, unmarked == :toneless)
+      found = divide(text.chars, unmarked == :toneless)
       return found if found
 
       single(text)
@@ -74,28 +74,42 @@ module TaiwanPhonetics
       end
     end
 
-    def divide(text, start, memo, toneless)
-      return [] if start == text.length
-      return memo[start] if memo.key?(start)
+    def divide(chars, toneless)
+      reached = Array.new(chars.length + 1, false)
+      reached[0] = true
+      options = Array.new(chars.length) do |start|
+        candidates(chars, start, toneless).each { |_, stop| reached[stop] = true } if reached[start]
+      end
 
-      memo[start] = candidates(text, start, toneless)
-        .lazy
-        .filter_map { |syllable, stop|
-          rest = divide(text, stop, memo, toneless)
-          [syllable, *rest] if rest
-        }
-        .first
+      choices = Array.new(chars.length)
+      (chars.length - 1).downto(0) do |start|
+        choices[start] = options[start]&.find { |_, stop| stop == chars.length || choices[stop] }
+      end
+
+      found = []
+      start = 0
+      while start < chars.length
+        return nil unless choices[start]
+
+        syllable, start = choices[start]
+        found << syllable
+      end
+
+      found
     end
 
-    def candidates(text, start, toneless)
-      lead = text[start] == NEUTRAL
+    def candidates(chars, start, toneless)
+      lead = chars[start] == NEUTRAL
       from = lead ? start + 1 : start
       found = []
       3.downto(1) do |length|
-        parts = Inventory.components(text[from, length].to_s)
-        next unless parts && text[from, length].length == length && Inventory::LETTERS.key?(parts)
+        piece = chars[from, length]
+        next unless piece&.length == length
 
-        endings(text, from + length, lead).each do |tone, erhua, stop|
+        parts = Inventory.components(piece.join)
+        next unless parts && Inventory::LETTERS.key?(parts)
+
+        endings(chars, from + length, lead).each do |tone, erhua, stop|
           tone ||= toneless ? nil : 1
           syllable = build(parts, tone, erhua)
           found << [syllable, stop] if syllable
@@ -105,20 +119,20 @@ module TaiwanPhonetics
       found.each_with_index.sort_by { |(_, stop), position| [-stop, position] }.map(&:first)
     end
 
-    def endings(text, at, lead)
-      tone = lead ? nil : Inventory::TONES_READ[text[at]]
+    def endings(chars, at, lead)
+      tone = lead ? nil : Inventory::TONES_READ[chars[at]]
       after_tone = tone ? at + 1 : at
       options = [[tone, false, after_tone]]
-      options << [tone, true, after_tone + 1] if text[after_tone] == Inventory::ERHUA
+      options << [tone, true, after_tone + 1] if chars[after_tone] == Inventory::ERHUA
       options.map! { |found, erhua, stop| [lead ? 5 : found, erhua, stop] }
-      options + trailing_neutral(text, options, lead)
+      options + trailing_neutral(chars, options, lead)
     end
 
-    def trailing_neutral(text, options, lead)
+    def trailing_neutral(chars, options, lead)
       return [] if lead
 
       options.filter_map do |tone, erhua, stop|
-        [5, erhua, stop + 1] if tone.nil? && text[stop] == NEUTRAL && stop + 1 == text.length
+        [5, erhua, stop + 1] if tone.nil? && chars[stop] == NEUTRAL && stop + 1 == chars.length
       end
     end
 

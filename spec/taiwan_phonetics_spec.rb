@@ -17,6 +17,7 @@ RSpec.describe TaiwanPhonetics do
     end
 
     it "writes tones as marks, numbers or not at all" do
+      expect(described_class.convert("ni3 hao3", to: :zhuyin, tones: :marks)).to(eq("ㄋㄧˇ ㄏㄠˇ"))
       expect(described_class.convert("ㄗㄠˇ ㄢ", to: :pinyin, tones: :numbers)).to(eq("zao3 an1"))
       expect(described_class.convert("ㄗㄠˇ ㄢ", to: :pinyin, tones: :none)).to(eq("zao an"))
       expect(described_class.convert("zǎo ān", to: :zhuyin, tones: :none)).to(eq("ㄗㄠ ㄢ"))
@@ -68,6 +69,39 @@ RSpec.describe TaiwanPhonetics do
       expect { described_class.syllable("Dà'ān") }.to(raise_error(TaiwanPhonetics::Error, /one syllable/))
       expect { described_class.syllable("ㄇㄚ,") }.to(raise_error(TaiwanPhonetics::Error, /one syllable/))
     end
+
+    it "accepts a String subclass" do
+      expect(described_class.syllable(Class.new(String).new("ma1")).to_h).to(
+        eq(initial: "ㄇ", medial: nil, final: "ㄚ", tone: 1, erhua: false)
+      )
+    end
+
+    it "refuses whitespace before reading the text" do
+      expect { described_class.syllable("ㄪ ma") }.to(
+        raise_error(TaiwanPhonetics::Error) { |error| expect(error.kind).to(eq(:malformed)) }
+      )
+    end
+
+    it "reads a syllable in any Unicode encoding" do
+      expect(described_class.syllable("ma1".encode(Encoding::UTF_16LE)).to_zhuyin).to(eq("ㄇㄚ"))
+      expect { described_class.syllable("m a".encode(Encoding::UTF_16LE)) }.to(
+        raise_error(TaiwanPhonetics::Error) { |error| expect(error.kind).to(eq(:malformed)) }
+      )
+    end
+
+    it "refuses text that is not valid in its encoding with its own error" do
+      [
+        "ma\xFF".dup.force_encoding(Encoding::UTF_8),
+        "ma \xFF".dup.force_encoding(Encoding::UTF_8),
+        "ma\xFF".b,
+        "\x00\xD8".dup.force_encoding(Encoding::UTF_16LE)
+      ].each do |text|
+        expect { described_class.syllable(text) }.to(
+          raise_error(TaiwanPhonetics::Error) { |error| expect(error.kind).to(eq(:invalid_encoding)) }
+        )
+        expect(described_class.valid?(text)).to(be(false))
+      end
+    end
   end
 
   describe ".valid?" do
@@ -94,6 +128,7 @@ RSpec.describe TaiwanPhonetics do
         "ㄇㄚ ㄇㄚ",
         "",
         "jä",
+        "tia1",
         nil,
         3
       ].each do |text|

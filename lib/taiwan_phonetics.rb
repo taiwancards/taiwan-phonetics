@@ -46,6 +46,8 @@ module TaiwanPhonetics
   def syllable(text, from: nil, unmarked: nil)
     Systems.options(from, unmarked)
     raise Error.new("expected a String, got #{text.class}", kind: :not_a_string) unless text.is_a?(String)
+
+    text = Text.utf8(text)
     raise Error.new("expected one syllable, got #{text.inspect}", kind: :malformed) if text.match?(/[[:space:]]/)
 
     items = Systems.read(text, from, unmarked)

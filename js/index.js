@@ -9,7 +9,7 @@ import {
   zhuyin,
 } from "./tables.js";
 
-export const VERSION = "0.1.0";
+export const VERSION = "1.0.0";
 
 export class TaiwanPhoneticsError extends Error {
   constructor(message, kind) {
@@ -420,7 +420,7 @@ class Scheme {
     const tokens =
       this.tokens.has(plain) && marked.reduce((sum, mark) => sum + mark, 0) < 2
         ? [plain]
-        : this.segment(plain, marked, word);
+        : this.segment(plain, marked, word, this.digits(mode, unmarked));
     let offset = 0;
     return tokens.map((token, position) => {
       let tone =
@@ -452,9 +452,17 @@ class Scheme {
     );
   }
 
-  segment(plain, marked, word) {
+  digits(mode, unmarked) {
+    return (
+      mode === "numbers" &&
+      (unmarked === undefined || unmarked === null) &&
+      this.numberedUnmarked === null
+    );
+  }
+
+  segment(plain, marked, word, digits) {
     const best = new Array(plain.length + 1).fill(null);
-    best[0] = { score: [0, 0, 0, 0], tokens: [] };
+    best[0] = { score: [0, 0, 0, 0], start: null };
     for (let start = 0; start < plain.length; start += 1) {
       const base = best[start];
       if (!base) continue;
@@ -468,9 +476,11 @@ class Scheme {
           .slice(start, start + length)
           .reduce((sum, mark) => sum + mark, 0);
         if (marks >= 2 || !this.segmentable(token)) continue;
+        const orphan = start > 0 && VOWEL_START.test(token);
+        if (orphan && digits) continue;
         const entry = this.tokens.get(token);
         const cost = [
-          start > 0 && VOWEL_START.test(token) ? 1 : 0,
+          orphan ? 1 : 0,
           entry?.erhua ? 1 : 0,
           entry?.variant ? 1 : 0,
           1,
@@ -478,16 +488,18 @@ class Scheme {
         const score = base.score.map((value, index) => value + cost[index]);
         const stop = start + length;
         if (!best[stop] || less(score, best[stop].score))
-          best[stop] = { score, tokens: [...base.tokens, token] };
+          best[stop] = { score, start };
       }
     }
-    return (
-      best[plain.length]?.tokens ??
+    if (!best[plain.length])
       fail(
         "malformed",
         `cannot divide ${show(plain)} into ${this.label} syllables in ${show(word)}`,
-      )
-    );
+      );
+    const tokens = [];
+    for (let stop = plain.length; stop > 0; stop = best[stop].start)
+      tokens.push(plain.slice(best[stop].start, stop));
+    return tokens.reverse();
   }
 
   segmentable(token) {
@@ -693,18 +705,29 @@ const candidates = (text, start, unmarked) => {
   return found.sort((left, right) => right[1] - left[1]);
 };
 
-const divide = (text, start, memo, unmarked) => {
-  if (start === text.length) return [];
-  if (memo.has(start)) return memo.get(start);
-  let found = null;
-  for (const [syllable, stop] of candidates(text, start, unmarked)) {
-    const rest = divide(text, stop, memo, unmarked);
-    if (rest) {
-      found = [syllable, ...rest];
-      break;
-    }
+const divide = (text, unmarked) => {
+  const reached = new Array(text.length + 1).fill(false);
+  reached[0] = true;
+  const options = [];
+  for (let start = 0; start < text.length; start += 1) {
+    if (!reached[start]) continue;
+    options[start] = candidates(text, start, unmarked);
+    for (const [, stop] of options[start]) reached[stop] = true;
   }
-  memo.set(start, found);
+  const choices = new Array(text.length).fill(null);
+  for (let start = text.length - 1; start >= 0; start -= 1) {
+    choices[start] =
+      options[start]?.find(
+        ([, stop]) => stop === text.length || choices[stop] !== null,
+      ) ?? null;
+  }
+  const found = [];
+  for (let start = 0; start < text.length;) {
+    if (choices[start] === null) return null;
+    const [syllable, stop] = choices[start];
+    found.push(syllable);
+    start = stop;
+  }
   return found;
 };
 
@@ -725,7 +748,7 @@ const readZhuyin = (word, unmarked) => {
         );
       return initial;
     });
-  const found = divide(text, 0, new Map(), unmarked === "toneless");
+  const found = divide(text, unmarked === "toneless");
   if (found) return found;
   fromZhuyin(text);
   return fail("malformed", `cannot divide ${show(word)} into zhuyin syllables`);
@@ -746,10 +769,14 @@ const HAN = /\p{Script=Han}/u;
 const LONE_SURROGATE =
   /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
 
-const tokenize = (text) => {
-  expectString(text);
+const expectUnicode = (text) => {
   if (LONE_SURROGATE.test(text))
     fail("invalid_encoding", "text is not valid Unicode");
+};
+
+const tokenize = (text) => {
+  expectString(text);
+  expectUnicode(text);
   const folded = text.replace(FULL_WIDTH, (char) =>
     String.fromCharCode(char.charCodeAt(0) - 0xfee0),
   );
@@ -859,6 +886,7 @@ export function syllable(text, reading) {
   const { from, unmarked } = options(reading, ["from", "unmarked"]);
   source(from, unmarked);
   expectString(text);
+  expectUnicode(text);
   if (/\p{White_Space}/u.test(text))
     fail("malformed", `expected one syllable, got ${show(text)}`);
   const items = read(text, from, unmarked);

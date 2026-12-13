@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 RSpec.describe SharedData do
-  described_class.files.each do |path, content|
+  described_class::FILES.each_key do |path|
     it "keeps #{path} in step with the implementation" do
-      expect(File.read(File.join(described_class::ROOT, path))).to(eq(content))
+      expect(File.read(File.join(described_class::ROOT, path))).to(eq(described_class.file(path)))
     end
   end
 
