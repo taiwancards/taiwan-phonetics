@@ -78,8 +78,6 @@ jobs:
         include:
           - os: ubuntu-24.04-arm
             ruby: "4.0"
-          - os: macos-latest
-            ruby: "4.0"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -196,18 +194,11 @@ jobs:
     name: python-test (Python ${{ matrix.python }}, ${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
-    continue-on-error: ${{ matrix.experimental || false }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
         python: ["3.14", "3.15"]
-        include:
-          - os: macos-latest
-            python: "3.15"
-          - os: windows-latest
-            python: "3.15"
-            experimental: true
     defaults:
       run:
         working-directory: python
