@@ -37,12 +37,12 @@ jobs:
           echo "$SHA256  $RUNNER_TEMP/rubyfmt.tar.gz" | sha256sum --check --quiet
           tar --extract --gzip --file "$RUNNER_TEMP/rubyfmt.tar.gz" --directory "$RUNNER_TEMP" --strip-components 3 tmp/releases/v0.14.1-Linux/rubyfmt
           "$RUNNER_TEMP/rubyfmt" --check .
-      - name: Python follows Ruff 0.17.7
+      - name: Python follows Ruff 0.17.8
         run: |
-          pipx run ruff==0.17.7 format --check .
-          pipx run ruff==0.17.7 check .
-      - name: Markdown, YAML, JSON and JavaScript follow Prettier 3.9.6
-        run: npx --yes prettier@3.9.6 --check .
+          pipx run ruff==0.17.8 format --check .
+          pipx run ruff==0.17.8 check .
+      - name: Markdown, YAML, JSON and JavaScript follow Prettier 3.10.3
+        run: npx --yes prettier@3.10.3 --check .
 
   lint:
     runs-on: ubuntu-latest
@@ -51,9 +51,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
         with:
-          ruby-version: "4.0"
+          ruby-version: "4.1"
           bundler-cache: true
       - name: Signatures are valid
         run: bundle exec rbs -I sig validate
@@ -74,15 +74,15 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
-        ruby: ["3.4", "4.0"]
+        ruby: ["3.4", "4.0", "4.1"]
         include:
           - os: ubuntu-24.04-arm
-            ruby: "4.0"
+            ruby: "4.1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
         with:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
@@ -97,9 +97,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
         with:
-          ruby-version: "4.0"
+          ruby-version: "4.1"
           bundler-cache: false
       - name: Version is the same everywhere
         id: version
@@ -151,9 +151,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
         with:
-          ruby-version: "4.0"
+          ruby-version: "4.1"
           bundler-cache: true
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
